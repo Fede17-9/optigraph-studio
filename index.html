@@ -18,7 +18,6 @@
 </head>
 
 <body class="bg-slate-900 text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden">
-
   <header class="bg-slate-800 border-b border-slate-700 px-6 py-3 flex items-center justify-between shadow-lg">
     <div class="flex items-center space-x-3">
       <div class="bg-emerald-500 p-2 rounded-lg text-slate-900 font-extrabold text-xl">OG</div>
@@ -36,18 +35,20 @@
         (Fede)</button>
       <button id="btn-algorithm-floyd-isac" class="px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500">Floyd
         (Isac)</button>
-      <button id="btn-algorithm-pl" type="button" aria-pressed="false" class="px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500">PL · Método gráfico</button>
+      <button id="btn-algorithm-pl" type="button" aria-pressed="false"
+        class="px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500">PL · Método gráfico</button>
+      <button id="btn-algorithm-transport" type="button" aria-pressed="false"
+        class="px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500">Transporte</button>
       <button class="px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500 cursor-not-allowed" disabled>Taller 3:
         Flujo Máximo 🔒</button>
     </nav>
   </header>
 
+  <!-- 1. Espacio de Trabajo de Grafos -->
   <div id="workspace-layout" class="flex flex-1 overflow-hidden">
-
     <aside id="tools-panel" class="responsive-panel w-64 bg-slate-800 border-r border-slate-700 p-4 flex flex-col">
       <div class="tools-panel-content space-y-4">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Herramientas de Edición</h2>
-
         <div class="space-y-2">
           <button id="btn-add-node"
             class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium rounded-lg transition flex items-center space-x-2 border border-slate-600">
@@ -62,14 +63,12 @@
             <span>🗑️</span> <span>Limpiar Red</span>
           </button>
         </div>
-
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-empty-network" class="tool-action-button" type="button"><span>＋</span> Red vacía</button>
           <button id="btn-random-network" class="tool-action-button" type="button"><span>✦</span> Red aleatoria</button>
           <button id="btn-undo" class="tool-action-button" type="button"><span>↶</span> Deshacer</button>
           <button id="btn-redo" class="tool-action-button" type="button"><span>↷</span> Rehacer</button>
         </div>
-
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-import" class="tool-action-button" type="button"><span>↥</span> Importar</button>
           <button id="btn-export-network" class="tool-action-button" type="button"><span>↧</span> Exportar red</button>
@@ -79,14 +78,11 @@
           <button id="btn-reset-view" class="tool-action-button" type="button"><span>↺</span> Restablecer</button>
         </div>
         <input id="graph-file-input" type="file" accept="application/json,.json" hidden>
-
         <div class="p-2.5 bg-slate-900/70 rounded-lg border border-slate-700 text-[11px] text-slate-400">
           💡 <span class="font-semibold text-slate-300">Tip de Edición:</span> Clic derecho sobre un nodo o conexión
           para eliminarlo o cambiar su peso.
         </div>
-
         <hr class="border-slate-700">
-
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Ejemplos Rápidos</h2>
         <select id="select-demo"
           class="w-full bg-slate-900 border border-slate-700 text-slate-300 text-xs rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500">
@@ -97,7 +93,6 @@
           <option value="redFloyd">Red 4: Floyd 8 Nodos (Fede)</option>
           <option value="redFloydIsac">Red 5: Floyd Exclusiva (Isac)</option>
         </select>
-
         <div id="dijkstra-controls" class="dijkstra-controls">
           <label class="og-form-label" for="dijkstra-mode">Modo de Dijkstra</label>
           <select id="dijkstra-mode"
@@ -106,7 +101,6 @@
             <option value="all">Origen a todos</option>
           </select>
         </div>
-
         <div id="floyd-controls" class="floyd-controls space-y-2">
           <div class="border-t border-slate-700 pt-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Consultar Ruta Óptima (Fede)</h3>
@@ -132,7 +126,6 @@
           </button>
           <div id="floyd-route-result-container"></div>
         </div>
-
         <div id="floyd-isac-controls" class="floyd-isac-controls space-y-2">
           <div class="border-t border-emerald-900/60 pt-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1">
@@ -169,13 +162,11 @@
           <div id="floyd-isac-route-result-container"></div>
         </div>
       </div>
-
       <button id="btn-solve"
         class="solve-button w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl shadow-lg transition transform active:scale-95 flex justify-center items-center space-x-2">
         <span>⚡</span> <span>Resolver AEM</span>
       </button>
     </aside>
-
     <main class="flex-1 relative bg-slate-950 flex flex-col">
       <div class="mobile-panel-controls">
         <button id="btn-toggle-tools" type="button">☰ Herramientas</button>
@@ -187,7 +178,6 @@
         <span id="legend-secondary"><i class="legend-line legend-line-tie"></i>Empate</span>
         <span id="legend-other"><i class="legend-line legend-line-other"></i>Sin seleccionar</span>
       </div>
-
       <footer class="app-footer bg-slate-800 border-t border-slate-700 px-6 py-3">
         <div class="flex items-center space-x-4">
           <span id="status-indicator"
@@ -215,24 +205,27 @@
         </div>
       </footer>
     </main>
-
     <aside id="procedure-panel" class="responsive-panel w-96 bg-slate-800 border-l border-slate-700 flex flex-col">
       <div class="p-4 border-b border-slate-700">
         <h2 class="text-sm font-bold text-slate-200">Procedimiento Paso a Paso</h2>
         <p class="text-xs text-slate-400">Evolución de los conjuntos k, C<sub>k</sub> y C̄<sub>k</sub></p>
       </div>
-
       <div class="flex-1 overflow-y-auto p-4 space-y-3" id="steps-container">
         <div class="text-center py-12 text-slate-500 text-xs">
           Haga clic en "Resolver AEM" para generar la secuencia de iteraciones.
         </div>
       </div>
     </aside>
-
   </div>
 
-  <section id="pl-workspace" class="pl-workspace" hidden aria-label="Programación lineal por el método gráfico"></section>
+  <!-- 2. Espacio de Trabajo de Programación Lineal (Hermano fuera de workspace-layout) -->
+  <section id="pl-workspace" class="pl-workspace" hidden aria-label="Programación lineal por el método gráfico">
+  </section>
 
+  <!-- 3. Espacio de Trabajo de Transporte (Hermano fuera de workspace-layout) -->
+  <section id="transport-workspace" class="flex-1 overflow-hidden" hidden aria-label="Método de Transporte"></section>
+
+  <!-- Scripts -->
   <script src="js/mst-algorithm.js?v=2"></script>
   <script src="js/dijkstra-algorithm.js?v=2"></script>
   <script src="js/floyd-algorithm.js?v=2"></script>
@@ -241,6 +234,8 @@
   <script src="js/pl-solver.js?v=pl-1"></script>
   <script src="js/pl-graph-manager.js?v=pl-1"></script>
   <script src="js/pl-controller.js?v=pl-1"></script>
+  <script src="js/transport-solver.js"></script>
+  <script src="js/transport-controller.js"></script>
   <script src="js/main.js?v=pl-1"></script>
 </body>
 

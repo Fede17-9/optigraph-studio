@@ -70,10 +70,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // El modo PL conserva su modelo y resultados sin utilizar nodos ni arcos.
     const btnAlgorithmPl = document.getElementById('btn-algorithm-pl');
+    const btnAlgorithmTransport = document.getElementById('btn-algorithm-transport'); // NUEVO
     const graphWorkspace = document.getElementById('workspace-layout');
     const plController = new LinearProgrammingController(document.getElementById('pl-workspace'), {
         onImport: () => graphFileInput.click()
     });
+    const transportController = new TransportController(document.getElementById('transport-workspace')); // NUEVO
 
     let currentFloydSolver = null;
     let currentFloydIsacSolver = null;
@@ -106,32 +108,58 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const updateAlgorithmUi = () => {
         const isPl = activeAlgorithm === 'pl';
-        graphWorkspace.hidden = isPl;
+        const isTransport = activeAlgorithm === 'transport';
+
+        // Control de visibilidad de los workspaces principales como hermanos
+        if (graphWorkspace) graphWorkspace.hidden = isPl || isTransport;
+
         document.body.classList.toggle('pl-active', isPl);
-        btnAlgorithmPl.setAttribute('aria-pressed', String(isPl));
-        btnAlgorithmPl.className = isPl
-            ? 'px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500 text-slate-900 shadow'
-            : 'px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500';
+        document.body.classList.toggle('transport-active', isTransport);
+
+        if (btnAlgorithmPl) {
+            btnAlgorithmPl.setAttribute('aria-pressed', String(isPl));
+            btnAlgorithmPl.className = isPl
+                ? 'px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500 text-slate-900 shadow'
+                : 'px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500';
+        }
+
+        if (btnAlgorithmTransport) {
+            btnAlgorithmTransport.setAttribute('aria-pressed', String(isTransport));
+            btnAlgorithmTransport.className = isTransport
+                ? 'px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500 text-slate-900 shadow'
+                : 'px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500';
+        }
+
         if (isPl) {
+            transportController.hide();
             [btnAlgorithmMst, btnAlgorithmDijkstra, btnAlgorithmFloyd, btnAlgorithmFloydIsac].forEach(btn => {
                 if (btn) btn.className = 'px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500';
             });
             plController.show();
             return;
         }
+
+        if (isTransport) {
+            plController.hide();
+            [btnAlgorithmMst, btnAlgorithmDijkstra, btnAlgorithmFloyd, btnAlgorithmFloydIsac].forEach(btn => {
+                if (btn) btn.className = 'px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-500';
+            });
+            transportController.show();
+            return;
+        }
+
         plController.hide();
+        transportController.hide();
         requestAnimationFrame(() => graphManager.network.redraw());
+
         const isDijkstra = activeAlgorithm === 'dijkstra';
         const isFloyd = activeAlgorithm === 'floyd';
         const isFloydIsac = activeAlgorithm === 'floyd-isac';
-
         document.body.classList.toggle('dijkstra-active', isDijkstra);
         document.body.classList.toggle('floyd-active', isFloyd);
         document.body.classList.toggle('floyd-isac-active', isFloydIsac);
-
         if (floydControls) floydControls.style.display = isFloyd ? 'block' : 'none';
         if (floydIsacControls) floydIsacControls.style.display = isFloydIsac ? 'block' : 'none';
-
         btnSolve.innerHTML = isFloydIsac
             ? '<span>⚡</span> <span>Resolver Floyd (Isac)</span>'
             : isFloyd
@@ -139,7 +167,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 : isDijkstra
                     ? '<span>⚡</span> <span>Resolver Dijkstra</span>'
                     : '<span>⚡</span> <span>Resolver AEM</span>';
-
         if (procedureSubtitle) {
             procedureSubtitle.innerHTML = isFloydIsac
                 ? 'Matrices D<sup>(k)</sup> y Predecesores Π<sup>(k)</sup> (Isac)'
@@ -149,11 +176,9 @@ document.addEventListener("DOMContentLoaded", () => {
                         ? 'Evolución de distancias y relajaciones'
                         : 'Evolución de los conjuntos k, C<sub>k</sub> y C̄<sub>k</sub>';
         }
-
         if (totalWeightLabel) {
             totalWeightLabel.innerText = (isFloyd || isFloydIsac) ? 'Dist. Ruta' : isDijkstra ? 'Distancia' : 'Peso total AEM';
         }
-
         if (legendPrimary) {
             legendPrimary.innerHTML = (isFloyd || isFloydIsac)
                 ? '<i class="legend-line legend-line-floyd"></i>Ruta Floyd'
@@ -161,7 +186,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     ? '<i class="legend-line legend-line-dijkstra"></i>Ruta mínima'
                     : '<i class="legend-line legend-line-mst"></i>AEM';
         }
-
         if (legendSecondary) {
             legendSecondary.innerHTML = (isFloyd || isFloydIsac)
                 ? '<i class="legend-line legend-line-other"></i>Sin ruta'
@@ -169,13 +193,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     ? '<i class="legend-line legend-line-relaxed"></i>Relajada'
                     : '<i class="legend-line legend-line-tie"></i>Empate';
         }
-
         if (legendOther) legendOther.innerHTML = '<i class="legend-line legend-line-other"></i>Sin seleccionar';
-
         if (exportResultLabel) {
             exportResultLabel.innerText = isFloydIsac ? 'Exportar Floyd (Isac)' : isFloyd ? 'Exportar Floyd (Fede)' : isDijkstra ? 'Exportar Dijkstra' : 'Exportar AEM';
         }
-
         populateFloydNodeSelects();
     };
 
@@ -255,6 +276,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const isAll = floydIsacModeEl.value === 'all';
             const wrapper = document.getElementById('floyd-isac-target-wrapper');
             if (wrapper) wrapper.style.display = isAll ? 'none' : 'block';
+        });
+    }
+
+    // --- AGREGAR AQUÍ EL EVENT LISTENER DE TRANSPORTE ---
+    if (btnAlgorithmTransport) {
+        btnAlgorithmTransport.addEventListener('click', () => {
+            activeAlgorithm = 'transport';
+            updateAlgorithmUi();
         });
     }
 
